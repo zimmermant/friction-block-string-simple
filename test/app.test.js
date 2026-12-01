@@ -173,14 +173,14 @@ test('replay: at the wall the block holds 1.5 s, then slides again from the star
   assert.equal(readout(FIELDS[0]), '50.0');
 });
 
-test('hold-cancel: moving the slider during the hold keeps the block at the wall', async () => {
+test('endpoint-always-resets: changing T while B holds at the wall does not stop the auto-reset (Todd)', async () => {
   raf = [];
   const { els } = await boot('?t=50');
   globalThis.__friction.settle();
+  setT(els, 30);                                            // T now holds: B still goes back to the start
   assert.equal(els.status.textContent, 'Hit wall C: replaying');
-  setT(els, 45);
-  assert.equal(els.status.textContent, 'At rest against wall C');
-  frames(200); assert.equal(els.status.textContent, 'At rest against wall C');
+  frames(120);
+  assert.equal(els.status.textContent, 'At rest');
 });
 
 test('reset-cancels-hold: Reset puts the block at the start with T at its loaded value; no replay fires', async () => {
@@ -197,5 +197,6 @@ test('quiet while moving: the status is aria-busy while sliding or holding, not 
   const { els } = await boot('?t=50');
   assert.equal(els.status.attrs['aria-busy'], 'true');
   globalThis.__friction.settle(); assert.equal(els.status.attrs['aria-busy'], 'true');
-  setT(els, 20); assert.equal(els.status.attrs['aria-busy'], 'false');
+  setT(els, 20); assert.equal(els.status.attrs['aria-busy'], 'true', 'still holding: the auto-reset is coming');
+  frames(120); assert.equal(els.status.attrs['aria-busy'], 'false');   // back at the start, at rest
 });

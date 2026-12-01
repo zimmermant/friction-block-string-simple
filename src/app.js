@@ -3,7 +3,7 @@ import { createState } from './state.js';
 import { createScene } from './scene.js';
 import { createControls, gaugeView, statusView, controlsView } from './controls.js';
 import { parsePresets, describePresets, presetsPinned } from './presets.js';
-import { MOTION_START, motionCheck, motionStep, motionCancelHold } from './motion.js';
+import { MOTION_START, motionCheck, motionStep } from './motion.js';
 import { NBSP } from './format.js';
 
 const APP_TITLE = 'Block pulled by a string';
@@ -76,7 +76,7 @@ function appStart() {
     if (moving() && frame === null && typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(tick);
   }
   function onInput() {
-    motion = motionCheck(store.getState(), motionCancelHold(motion));   // the slider moved: no replay; B stays put
+    motion = motionCheck(store.getState(), motion);   // a hold at an end-point keeps counting: it always auto-resets (Todd)
     draw();
     schedule();
   }
